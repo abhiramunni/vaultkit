@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VaultKit — Strong Passwords, Calm Accounts</title>
+<meta name="description" content="Make strong passphrases, check password strength on your own device, and track two-factor protection for every account. No sign-up, nothing leaves your phone.">
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#faf3e7;color:#2b1a10}
+:root{--ink:#2b1a10;--bronze:#a86b2c;--amber:#e8a33d;--terra:#c1532e;--paper:#fffaf0;--line:#e6d5b8}
+h1,h2,h3{font-family:Fraunces,serif;line-height:1.05;margin:0}
+button,input,select{font:inherit}button{cursor:pointer}
+#intro{position:fixed;inset:0;z-index:50;background:#160d08;color:#faf3e7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;transition:opacity .6s,visibility .6s;text-align:center;padding:20px}
+#intro.done{opacity:0;visibility:hidden;pointer-events:none}
+.dial{width:150px;height:150px;border-radius:50%;border:10px solid #a86b2c;position:relative;animation:spin 2.4s cubic-bezier(.2,.8,.2,1) both;background:radial-gradient(circle,#3a2413,#160d08)}
+.dial:before,.dial:after{content:"";position:absolute;background:#e8a33d;left:50%;top:8px;width:6px;height:34px;margin-left:-3px;border-radius:3px}
+.dial:after{transform:rotate(120deg);transform-origin:3px 67px}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(720deg)}}
+#introTitle{font-size:clamp(44px,10vw,84px)}#introTitle span{display:inline-block;opacity:0;animation:up .6s both}
+@keyframes up{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.bar{width:min(320px,80vw);height:6px;background:#3a2413;border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#a86b2c,#e8a33d);animation:fill 2.6s both}
+@keyframes fill{from{width:0}to{width:100%}}
+.layout{display:grid;grid-template-columns:300px 1fr;min-height:100vh}
+aside{background:#1d1109;color:#f5e6cc;padding:26px 22px;position:sticky;top:0;height:100vh;overflow:auto}
+aside .logo{font-family:Fraunces,serif;font-size:34px;font-weight:800;color:#fff}
+aside nav{display:grid;gap:8px;margin:24px 0}aside nav a{color:#f5e6cc;text-decoration:none;padding:11px 13px;border:1px solid #4a2f18;border-radius:12px;background:#271809}
+aside nav a:hover{border-color:#e8a33d}
+.scorebox{text-align:center;border:1px solid #4a2f18;border-radius:18px;padding:16px;background:#271809}
+.ring{width:132px;height:132px;margin:auto;position:relative}.ring svg{transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;color:#fff}
+main{padding:0 0 60px;min-width:0}
+.hero{position:relative;min-height:520px;display:flex;align-items:flex-end;overflow:hidden;background:#2b1a10}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.82;animation:kb 22s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,1%)}}
+.hero .card{position:relative;margin:28px;background:rgba(255,250,240,.94);border-radius:24px;padding:28px;max-width:680px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.eyebrow{letter-spacing:.16em;font-size:12px;font-weight:800;color:var(--terra);text-transform:uppercase}
+.hero h1{font-size:clamp(38px,6vw,66px);margin:8px 0}.lead{font-size:18px;line-height:1.55}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.stat{background:#f3e3c2;border-radius:14px;padding:10px 14px}.stat b{display:block;font-size:22px}
+section{padding:34px clamp(18px,4vw,48px);max-width:1080px}
+section h2{font-size:clamp(30px,4vw,44px);margin-bottom:8px}.helper{color:#6b4a2f;line-height:1.55;max-width:720px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 10px 30px rgba(80,50,20,.08);margin-top:18px}
+.phrase{font-family:Fraunces,serif;font-size:clamp(24px,4vw,40px);word-break:break-word;background:#1d1109;color:#ffe9bd;padding:22px;border-radius:18px;text-align:center}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.btn{background:var(--terra);color:#fff;border:0;border-radius:999px;padding:12px 20px;font-weight:800}
+.btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.bronze{background:var(--bronze)}
+label{font-weight:700;font-size:14px}input[type=range]{accent-color:var(--terra)}
+select,input[type=text],input[type=password]{padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:#fff;width:100%}
+.meter{height:14px;background:#eadfc8;border-radius:99px;overflow:hidden;margin:12px 0}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c1532e,#e8a33d,#7a8b3d);transition:width .5s}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:16px}
+.acct{border:1px solid var(--line);border-radius:18px;padding:16px;background:#fff}
+.acct h3{font-size:22px}.pill{display:inline-block;padding:3px 9px;border-radius:99px;background:#f3e3c2;font-size:12px;font-weight:800}
+.pill.good{background:#e3e8c8}.pill.bad{background:#f6d3c2}
+.check{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:10px}
+.check input{width:20px;height:20px;accent-color:var(--terra);flex:none;margin-top:2px}
+.check small{display:block;color:#6b4a2f;margin-top:3px;line-height:1.45}
+details{border:1px solid var(--line);border-radius:16px;background:#fff;padding:16px;margin-top:10px}
+summary{font-weight:800;cursor:pointer;font-family:Fraunces,serif;font-size:19px}
+details p{line-height:1.6;color:#4a3320}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:18px}.split img{width:100%;height:100%;min-height:300px;object-fit:cover;border-radius:22px;animation:kb 20s ease-in-out infinite alternate}
+.warn{background:#fbe9d9;border-left:5px solid var(--terra);padding:14px 16px;border-radius:12px;line-height:1.55}
+#coach{position:fixed;inset:auto 16px 16px auto;z-index:40;background:#1d1109;color:#fff;border-radius:20px;padding:20px;max-width:360px;box-shadow:0 20px 50px rgba(0,0,0,.4);display:none}
+#coach.show{display:block}#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(80px);background:#1d1109;color:#fff;padding:12px 18px;border-radius:99px;z-index:60;transition:.4s;opacity:0}
+#toast.show{transform:translateX(-50%);opacity:1}
+footer{padding:30px clamp(18px,4vw,48px);color:#6b4a2f;line-height:1.6}
+@media(max-width:820px){.layout{grid-template-columns:1fr}aside{position:static;height:auto}aside nav{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}.hero{min-height:460px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div id="intro" role="button" aria-label="Skip intro" tabindex="0">
+<div class="dial" aria-hidden="true"></div>
+<h1 id="introTitle"></h1><p>Strong passwords. Calm accounts.</p>
+<div class="bar"><i></i></div><small>Tap anywhere to skip</small></div>
+
+<div class="layout">
+<aside>
+<div class="logo">VaultKit</div><p style="line-height:1.55;color:#d9c39a">Your accounts, locked properly — one calm check at a time. Nothing you type here is sent anywhere.</p>
+<nav><a href="#make">Make a passphrase</a><a href="#check">Check strength</a><a href="#accounts">My accounts</a><a href="#audit">Security audit</a><a href="#recovery">Recovery kit</a><a href="#guides">Guides</a></nav>
+<div class="scorebox"><div class="ring"><svg width="132" height="132"><circle cx="66" cy="66" r="56" fill="none" stroke="#4a2f18" stroke-width="12"/><circle id="scoreRing" cx="66" cy="66" r="56" fill="none" stroke="#e8a33d" stroke-width="12" stroke-linecap="round" stroke-dasharray="352" stroke-dashoffset="352"/></svg><b id="scoreNum">0%</b></div>
+<p><strong>Vault score</strong><br><span id="scoreWord" style="color:#d9c39a">Start with your email account.</span></p></div>
+<p style="color:#d9c39a;line-height:1.55;font-size:14px">VaultKit never stores a real password. It only remembers which accounts you have protected.</p>
+</aside>
+
+<main>
+<header class="hero"><img src="vaultkit-hero.webp" alt="Antique brass vault door with golden light" onerror="this.style.display='none'">
+<div class="card"><div class="eyebrow">Passwords &amp; account safety</div>
+<h1>One strong lock for every account.</h1>
+<p class="lead">Most account takeovers start with a reused password. VaultKit helps you make a fresh passphrase for each account, turn on two-factor protection, and keep recovery codes safe — in plain language.</p>
+<div class="stats"><div class="stat"><b id="statAccounts">0</b>accounts tracked</div><div class="stat"><b id="statProtected">0</b>fully protected</div><div class="stat"><b id="statMade">0</b>passphrases made</div><div class="stat"><b>0</b>sign-ups needed</div></div>
+</div></header>
+
+<section id="make"><div class="eyebrow">Step 1 · Make</div><h2>Make a passphrase you can actually type</h2>
+<p class="helper">Four to six random words beat one clever short password. Random words are hard for computers to guess, and easy for you to read and type. Make a different one for every account, and save it in a password manager.</p>
+<div class="panel"><div class="phrase" id="phrase">—</div>
+<div class="row"><label>Words: <span id="wordCountLabel">6</span></label><input type="range" id="wordCount" min="4" max="8" value="6" style="flex:1;min-width:140px">
+<label>Join with <select id="sep" style="width:auto"><option value="-">hyphen -</option><option value=".">dot .</option><option value="_">underscore _</option><option value=" ">space</option></select></label>
+<label><input type="checkbox" id="addNumber" checked> Add a number</label>
+<label><input type="checkbox" id="capitalise"> Capitalise first word</label></div>
+<div class="meter"><i id="entropyBar"></i></div>
+<p id="entropyText" class="helper"></p>
+<div class="row"><button class="btn" id="regen">Make another</button><button class="btn bronze" id="copyPhrase">Copy passphrase</button></div>
+<p class="helper" style="font-size:14px">Made on this device with your browser's secure random generator. It is not saved here — copy it straight into your password manager or the account's password box.</p>
+</div></section>
+
+<section id="check"><div class="eyebrow">Step 2 · Check</div><h2>How strong is a password?</h2>
+<p class="helper">Type a password to see what makes it weak or strong. This check happens only on this device, and the box clears itself. Still, never type your bank or UPI PIN anywhere — PINs do not belong in any checker.</p>
+<div class="panel"><label for="pw">Password to check</label>
+<div class="row" style="margin-top:8px"><input type="password" id="pw" placeholder="Type here — it stays on this device" autocomplete="off" style="flex:1;min-width:220px">
+<button class="btn alt" id="showPw" type="button">Show</button><button class="btn alt" id="clearPw" type="button">Clear</button></div>
+<div class="meter"><i id="pwBar"></i></div><h3 id="pwVerdict">Waiting for a password</h3>
+<ul id="pwTips" style="line-height:1.7"></ul></div></section>
+
+<section id="accounts"><div class="eyebrow">Step 3 · Protect</div><h2>My accounts</h2>
+<p class="helper">List the accounts that matter. For each one, tick three things: a unique password, two-factor protection (2FA) turned on, and backup codes saved somewhere safe. Start with email — it can reset everything else.</p>
+<div class="grid" id="accountGrid"></div>
+<div class="panel"><h3>Add an account</h3><div class="row">
+<input type="text" id="newName" placeholder="Account name, e.g. Gmail" style="flex:2;min-width:180px">
+<select id="newCat" style="flex:1;min-width:140px"><option>Email</option><option>Bank &amp; UPI</option><option>Social</option><option>Work</option><option>Shopping</option><option>Other</option></select>
+<button class="btn" id="addAccount">Add account</button></div>
+<p class="helper" style="font-size:14px">Only the name is saved — never the password itself.</p></div>
+</section>
+
+<section id="audit"><div class="eyebrow">Step 4 · Audit</div><h2>The 10-minute security audit</h2>
+<p class="helper">Eight small jobs. Do them in order; the first three stop most takeovers.</p>
+<div id="auditList"></div></section>
+
+<section id="recovery"><div class="eyebrow">Step 5 · Recover</div><h2>If you lose your phone tomorrow</h2>
+<div class="split"><div><p class="helper">Two-factor protection only helps if you can still get in when a phone is lost, broken or replaced. Keep a small recovery kit ready before you need it.</p>
+<div id="recoveryList"></div></div>
+<img src="vaultkit-flatlay.webp" alt="Brass keys and a notebook on ivory paper" onerror="this.style.display='none'"></div></section>
+
+<section id="guides"><div class="eyebrow">Plain-language guides</div><h2>Good to know</h2><div id="guideList"></div>
+<div class="warn" style="margin-top:18px"><strong>One rule above all:</strong> no bank, police officer or company will ever ask for your password, PIN or one-time code. Anyone who asks is trying to rob you — hang up.</div>
+<div class="row"><button class="btn bronze" id="copySummary">Copy my security summary</button>
+<button class="btn alt" id="removeSamples">Remove sample accounts</button>
+<button class="btn alt" id="erase">Erase everything</button></div>
+</section>
+<footer>VaultKit is a helper, not a password manager. Use a proper password manager (for example the one built into your phone or browser) to store the passphrases you make here. Strength scores are plain-language estimates, not guarantees.</footer>
+</main></div>
+
+<div id="coach"><div class="eyebrow" id="coachStep">Step 1 of 3</div><h3 id="coachTitle" style="margin:6px 0"></h3><p id="coachText" style="line-height:1.55;color:#e8d9ba"></p><button class="btn" id="coachBtn">Next</button></div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const WORDS=["amber","anchor","apple","arrow","atlas","bamboo","banana","basket","beacon","birch","breeze","bridge","bronze","bubble","cactus","candle","canyon","carpet","cedar","chalk","cinder","clover","cobalt","comet","copper","coral","cotton","cradle","crystal","curry","daisy","delta","desert","diamond","dolphin","ember","falcon","fern","flint","forest","garnet","ginger","glacier","harbor","hazel","heron","honey","indigo","ivory","jasmine","juniper","karma","lagoon","lantern","lemon","lilac","linen","lotus","magnet","mango","maple","marble","meadow","melon"];
+const AUDIT=[
+["Protect your email first","Unique passphrase + 2FA on your main email. Whoever holds your email can reset almost every other password."],
+["Turn on 2FA for bank and UPI apps","Use the app's own lock plus your phone lock. Never share a one-time code, even with someone claiming to be the bank."],
+["Stop reusing one password","If one site leaks, attackers try that password everywhere. Every account gets its own passphrase."],
+["Use a password manager","Let your phone or browser remember the passphrases. You only memorise one strong master passphrase."],
+["Lock your phone properly","A 6-digit PIN or fingerprint/face unlock, auto-lock within a minute, and hide message previews on the lock screen."],
+["Check where you are signed in","In email and social settings, review signed-in devices and sign out anything you do not recognise."],
+["Update apps and the phone itself","Security fixes arrive with updates. Turn on automatic updates and restart the phone now and then."],
+["Be suspicious of urgent messages","'Your account will be blocked today' is a classic trick. Open the official app yourself instead of tapping links."]];
+const RECOVERY=[
+["Backup codes saved","When you turn on 2FA, save the backup codes in your password manager or on paper at home."],
+["Recovery email and phone are current","Check the recovery email and mobile number on your main accounts still belong to you."],
+["Authenticator backup is on","If your authenticator app offers cloud backup, turn it on — or keep the setup keys with your backup codes."],
+["One trusted person knows the plan","Tell a family member where the paper recovery kit is. Not the passwords — just where the envelope lives."],
+["SIM lock PIN set","A SIM PIN stops a stolen SIM being used in another phone to receive your codes."],
+["Test it once","Sign in on a second device or private window to prove your recovery path actually works."]];
+const GUIDES=[
+["Why words beat symbols","A short password like P@ssw0rd! follows a pattern attackers try early. Six random words have far more possible combinations, and you can still type them without mistakes. Length is what tires a guessing computer."],
+["What is 2FA, in simple words?","Two-factor authentication means two proofs: something you know (password) and something you have (your phone). Even if a password leaks, the attacker still cannot get in without your phone's code."],
+["Authenticator app or SMS code?","An authenticator app is safer than SMS, because SMS can be intercepted if your SIM is swapped. Use SMS only when an app option is not offered. Passkeys, where offered, are better still."],
+["What is a password manager?","A locked notebook app for passwords. It invents and remembers a unique passphrase for every account; you remember one master passphrase. The managers built into phones and browsers are a fine start."],
+["Someone asks for my one-time code","Stop. That code is the key to your account and no genuine bank, police officer or support agent will ask for it. Hang up, then call the official number yourself if you are worried."],
+["My password appeared in a leak","Change that password everywhere you used it, turn on 2FA, and check recent activity. A password manager can warn you about leaked or reused passwords automatically."]];
+const COMMON=["password","123456","123456789","qwerty","abc123","111111","iloveyou","admin","letmein","welcome","monkey","dragon","football","sunshine","princess","password1","india","kerala","mumbai","delhi","cricket","sachin","ganesh","krishna","rahul","priya","anil","kumar","sharma","singh","pass123","test123","000000","654321","123123","1q2w3e","qwerty123"];
+let S;
+function seed(){return{seen:false,made:0,audit:{},recovery:{},accounts:[
+{id:"s1",name:"Main email",cat:"Email",unique:true,twofa:true,backup:false,sample:true},
+{id:"s2",name:"Bank & UPI",cat:"Bank & UPI",unique:true,twofa:false,backup:false,sample:true},
+{id:"s3",name:"Instagram",cat:"Social",unique:false,twofa:false,backup:false,sample:true},
+{id:"s4",name:"GitHub",cat:"Work",unique:true,twofa:true,backup:true,sample:true}]}}
+try{S=JSON.parse(localStorage.getItem("vaultkit_v1"))||seed()}catch(e){S=seed()}
+if(!Array.isArray(S.accounts))S=seed();
+function save(){try{localStorage.setItem("vaultkit_v1",JSON.stringify(S))}catch(e){}}
+let toastT;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2200)}
+function copyText(t,msg){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast(msg),()=>toast(msg))}else toast(msg)}
+
+/* intro */
+$("introTitle").innerHTML="VaultKit".split("").map((c,i)=>'<span style="animation-delay:'+(i*0.09)+'s">'+c+"</span>").join("");
+const intro=$("intro");
+function endIntro(){if(intro.classList.contains("done"))return;intro.classList.add("done");maybeCoach()}
+intro.addEventListener("click",endIntro);
+intro.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" ")endIntro()});
+setTimeout(endIntro,S.seen?900:3400);
+
+/* coach */
+const COACH=[["Make a passphrase","Six random words, made on your device. Copy it into your password manager — VaultKit does not save it."],
+["Protect email first","Tick unique password, 2FA and backup codes for each account. Email matters most: it can reset the rest."],
+["Keep a recovery kit","Backup codes and a current recovery phone mean a lost phone is an inconvenience, not a lockout."]];
+let coachI=0;
+function maybeCoach(){if(S.seen)return;coachI=0;showCoach();$("coach").classList.add("show")}
+function showCoach(){$("coachStep").textContent="Step "+(coachI+1)+" of 3";$("coachTitle").textContent=COACH[coachI][0];$("coachText").textContent=COACH[coachI][1];$("coachBtn").textContent=coachI===2?"Start locking":"Next"}
+$("coachBtn").onclick=()=>{if(coachI<2){coachI++;showCoach()}else{$("coach").classList.remove("show");S.seen=true;save()}};
+
+/* generator */
+function randInt(n){if(window.crypto&&crypto.getRandomValues){const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]%n}return Math.floor(Math.random()*n)}
+function entropyBits(words,number){return Math.round(words*Math.log2(WORDS.length)+(number?Math.log2(10):0))}
+let currentPhrase="";
+function generate(countIt){
+ const n=+$("wordCount").value,sep=$("sep").value;
+ $("wordCountLabel").textContent=n;
+ const picked=[];for(let i=0;i<n;i++)picked.push(WORDS[randInt(WORDS.length)]);
+ if($("capitalise").checked)picked[0]=picked[0][0].toUpperCase()+picked[0].slice(1);
+ currentPhrase=picked.join(sep)+($("addNumber").checked?sep+randInt(10):"");
+ $("phrase").textContent=currentPhrase;
+ const bits=entropyBits(n,$("addNumber").checked);
+ $("entropyBar").style.width=Math.min(100,bits)+"%";
+ const word=bits>=50?"Excellent — far beyond guessing.":bits>=40?"Strong — good for important accounts.":bits>=32?"Fair — add a word for email or banking.":"Weak — add more words.";
+ $("entropyText").textContent="About "+bits+" bits of randomness from "+WORDS.length+" possible words. "+word+" Each extra word multiplies the guesses needed by "+WORDS.length+".";
+ if(countIt){S.made++;save();renderStats()}
+}
+$("regen").onclick=()=>generate(true);
+["wordCount","sep","addNumber","capitalise"].forEach(id=>$(id).addEventListener("input",()=>generate(false)));
+$("copyPhrase").onclick=()=>copyText(currentPhrase,"Passphrase copied — paste it into your password manager");
+
+/* strength checker */
+function analyse(pw){
+ const tips=[];let score=0;
+ if(!pw)return{score:0,verdict:"Waiting for a password",tips:[]};
+ const lower=pw.toLowerCase();
+ score+=Math.min(50,pw.length*3.5);
+ if(/[a-z]/.test(pw))score+=8;if(/[A-Z]/.test(pw))score+=8;if(/\d/.test(pw))score+=8;if(/[^A-Za-z0-9]/.test(pw))score+=10;
+ if(pw.length<8)tips.push("Too short. Aim for at least 12 characters — or better, 5–6 random words.");
+ else if(pw.length<12)tips.push("Length is okay; 12+ characters or more words would be safer.");
+ else tips.push("Good length — length is the biggest strength.");
+ if(COMMON.some(c=>lower.includes(c))){score-=35;tips.push("It contains a very common word or pattern attackers try first. Change it.")}
+ if(/(.)\1\1/.test(pw)){score-=10;tips.push("Repeated characters (like aaa) are easy to guess.")}
+ if(/012|123|234|345|456|567|678|789|abc|bcd|cde|qwe|asd|zxc/i.test(pw)){score-=12;tips.push("It contains a keyboard or number sequence (like 123 or qwe).")}
+ if(/19\d\d|20[0-2]\d/.test(pw)){score-=8;tips.push("It looks like it contains a year — birth years are among the first guesses.")}
+ if(!/\d/.test(pw)&&!/[^A-Za-z0-9]/.test(pw)&&pw.split(/[-._ ]/).filter(Boolean).length>=4)tips.push("Several words joined together — that is exactly the passphrase style that works.");
+ score=Math.max(2,Math.min(100,Math.round(score)));
+ const verdict=score>=80?"Strong — keep it unique to this account":score>=60?"Decent — a little more length would help":score>=40?"Weak — change it when you can":"Very weak — change it today";
+ return{score,verdict,tips};
+}
+function renderPw(){const r=analyse($("pw").value);$("pwBar").style.width=r.score+"%";$("pwVerdict").textContent=r.verdict+(r.score?" ("+r.score+"/100)":"");$("pwTips").innerHTML=r.tips.map(t=>"<li>"+esc(t)+"</li>").join("")}
+$("pw").addEventListener("input",renderPw);
+$("showPw").onclick=()=>{const p=$("pw");p.type=p.type==="password"?"text":"password";$("showPw").textContent=p.type==="password"?"Show":"Hide"};
+$("clearPw").onclick=()=>{$("pw").value="";renderPw();toast("Cleared")};
+
+/* accounts */
+function acctScore(a){return(a.unique?1:0)+(a.twofa?1:0)+(a.backup?1:0)}
+function renderAccounts(){
+ $("accountGrid").innerHTML=S.accounts.length?S.accounts.map(a=>{
+  const sc=acctScore(a),pill=sc===3?'<span class="pill good">Fully protected</span>':sc===0?'<span class="pill bad">Needs attention</span>':'<span class="pill">'+sc+' of 3 done</span>';
+  return '<div class="acct" data-id="'+a.id+'"><span class="pill">'+esc(a.cat)+'</span> '+pill+'<h3 style="margin:8px 0">'+esc(a.name)+'</h3>'
+  +[["unique","Unique passphrase"],["twofa","Two-factor (2FA) on"],["backup","Backup codes saved"]].map(([k,label])=>'<label class="check" style="margin-top:8px"><input type="checkbox" data-k="'+k+'" '+(a[k]?"checked":"")+'> <span>'+label+"</span></label>").join("")
+  +'<div class="row"><button class="btn alt" data-del="'+a.id+'">Remove</button></div></div>'}).join("")
+  :'<div class="panel">No accounts yet. Add your main email above to begin.</div>';
+ document.querySelectorAll(".acct input[type=checkbox]").forEach(cb=>cb.addEventListener("change",e=>{
+  const id=e.target.closest(".acct").dataset.id,a=S.accounts.find(x=>x.id===id);
+  if(a){a[e.target.dataset.k]=e.target.checked;save();renderAccounts();renderScore()}}));
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{S.accounts=S.accounts.filter(x=>x.id!==b.dataset.del);save();renderAccounts();renderScore();renderStats();toast("Account removed")});
+ renderStats();
+}
+$("addAccount").onclick=()=>{
+ const name=$("newName").value.trim();if(!name){toast("Type an account name first");return}
+ S.accounts.push({id:"a"+Date.now(),name:name.slice(0,60),cat:$("newCat").value,unique:false,twofa:false,backup:false});
+ $("newName").value="";save();renderAccounts();renderScore();toast("Added — now protect it")};
+
+/* checklists */
+function renderChecks(elId,items,store){
+ $(elId).innerHTML=items.map((it,i)=>'<label class="check"><input type="checkbox" data-i="'+i+'" '+(S[store][i]?"checked":"")+'> <span><strong>'+esc(it[0])+"</strong><small>"+esc(it[1])+"</small></span></label>").join("");
+ $(elId).querySelectorAll("input").forEach(cb=>cb.addEventListener("change",e=>{S[store][e.target.dataset.i]=e.target.checked;save();renderScore()}));
+}
+$("guideList").innerHTML=GUIDES.map(g=>"<details><summary>"+esc(g[0])+"</summary><p>"+esc(g[1])+"</p></details>").join("");
+
+/* score + stats */
+function vaultScore(){
+ let got=0,total=0;
+ S.accounts.forEach(a=>{got+=acctScore(a);total+=3});
+ AUDIT.forEach((_,i)=>{total++;if(S.audit[i])got++});
+ RECOVERY.forEach((_,i)=>{total++;if(S.recovery[i])got++});
+ return total?Math.round(got/total*100):0;
+}
+function renderScore(){
+ const s=vaultScore();$("scoreNum").textContent=s+"%";
+ $("scoreRing").style.strokeDashoffset=352-(352*s/100);
+ $("scoreWord").textContent=s>=85?"Excellent. Keep the recovery kit fresh.":s>=60?"Good progress — finish the audit list.":s>=35?"Getting safer. Email and bank first.":"Start with your email account.";
+}
+function renderStats(){
+ $("statAccounts").textContent=S.accounts.length;
+ $("statProtected").textContent=S.accounts.filter(a=>acctScore(a)===3).length;
+ $("statMade").textContent=S.made;
+}
+$("copySummary").onclick=()=>{
+ const lines=["VaultKit security summary","Vault score: "+vaultScore()+"%","Accounts tracked: "+S.accounts.length+" ("+S.accounts.filter(a=>acctScore(a)===3).length+" fully protected)"]
+ .concat(S.accounts.map(a=>"- "+a.name+": unique "+(a.unique?"yes":"NO")+", 2FA "+(a.twofa?"yes":"NO")+", backup codes "+(a.backup?"yes":"NO")))
+ .concat(["Audit done: "+AUDIT.filter((_,i)=>S.audit[i]).length+"/"+AUDIT.length,"Recovery kit: "+RECOVERY.filter((_,i)=>S.recovery[i]).length+"/"+RECOVERY.length]);
+ copyText(lines.join("\n"),"Summary copied (no passwords in it)")};
+$("removeSamples").onclick=()=>{const before=S.accounts.length;S.accounts=S.accounts.filter(a=>!a.sample);save();renderAccounts();renderScore();toast(before===S.accounts.length?"No samples left":"Sample accounts removed")};
+let eraseArmed=false;
+$("erase").onclick=()=>{if(!eraseArmed){eraseArmed=true;$("erase").textContent="Tap again to erase all";setTimeout(()=>{eraseArmed=false;$("erase").textContent="Erase everything"},3000);return}
+ S=seed();S.seen=true;save();eraseArmed=false;$("erase").textContent="Erase everything";
+ renderAccounts();renderChecks("auditList",AUDIT,"audit");renderChecks("recoveryList",RECOVERY,"recovery");renderScore();toast("Erased — fresh start")};
+
+generate(false);renderAccounts();renderChecks("auditList",AUDIT,"audit");renderChecks("recoveryList",RECOVERY,"recovery");renderScore();save();
+window.__vault={WORDS,entropyBits,analyse,vaultScore,acctScore};
+</script></body></html>
